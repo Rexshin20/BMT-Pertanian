@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pemilik;
+use App\Models\Pembelian;
 use App\Models\Penjualan;
 use App\Models\Produk;
 use App\Support\FinancialAmount;
@@ -145,9 +146,7 @@ class PenjualanController extends Controller
                 $produkLama->stok = FinancialAmount::quantityFromThousandths($stokBaru);
             }
 
-            $hargaBeli = $produkIdLama === $produkIdBaru
-                ? (string) $lockedPenjualan->harga_beli_satuan
-                : (string) $produkBaru->harga_beli;
+            $hargaBeli = $this->hargaBeliPadaTanggal($produkBaru, $data['tanggal']);
             $lockedPenjualan->update([
                 'produk_id' => $produkBaru->id,
                 'tanggal' => $data['tanggal'],
@@ -296,7 +295,7 @@ class PenjualanController extends Controller
                 ]);
             }
 
-            $hargaBeli = (string) $produk->harga_beli;
+            $hargaBeli = $this->hargaBeliPadaTanggal($produk, $data['tanggal']);
             $hargaJual = (string) $data['harga_jual'];
             $satuan = trim($data['satuan']);
             $totalHargaBeli = FinancialAmount::multiply($jumlah, $hargaBeli);
@@ -322,5 +321,15 @@ class PenjualanController extends Controller
         session(['last_pemilik_kode' => $data['pemilik_kode']]);
 
         return redirect()->route('penjualan.create.list')->with('success', 'Penjualan dicatat dan stok barang berkurang.');
+    }
+
+    private function hargaBeliPadaTanggal(Produk $produk, string $tanggal): string
+    {
+        return (string) (Pembelian::query()
+            ->where('produk_id', $produk->id)
+            ->whereDate('tanggal', '<=', $tanggal)
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->value('harga_beli') ?? $produk->harga_beli ?? '0');
     }
 }

@@ -29,11 +29,30 @@ class DashboardController extends Controller
             .' – '.$tanggalSelesai->copy()->locale('id')->translatedFormat('d M Y');
 
         $salesByDate = Penjualan::query()
+            ->with(['produk.pembelians' => fn ($purchaseQuery) => $purchaseQuery
+                ->orderBy('tanggal')
+                ->orderBy('id')])
             ->whereBetween('tanggal', [$dateFrom, $dateTo])
-            ->selectRaw('tanggal, SUM(total_harga_jual) AS total_sales, SUM(total_harga_beli) AS total_cost, SUM(laba) AS total_profit')
-            ->groupBy('tanggal')
             ->get()
-            ->keyBy(fn (Penjualan $transaction) => $transaction->tanggal->toDateString());
+            ->groupBy(fn (Penjualan $transaction) => $transaction->tanggal->toDateString())
+            ->map(function ($transactions, string $date): object {
+                $sales = (float) $transactions->sum('total_harga_jual');
+                $cost = (float) $transactions->sum(function (Penjualan $transaction): float {
+                    $purchase = $transaction->produk->pembelians
+                        ->filter(fn (Pembelian $item) => $item->tanggal->lte($transaction->tanggal))
+                        ->last();
+
+                    $purchasePrice = (float) ($purchase->harga_beli ?? $transaction->harga_beli_satuan);
+
+                    return (float) $transaction->jumlah * $purchasePrice;
+                });
+
+                return (object) [
+                    'total_sales' => $sales,
+                    'total_cost' => $cost,
+                    'total_profit' => $sales - $cost,
+                ];
+            });
         $dailyPurchases = Pembelian::query()
             ->whereBetween('tanggal', [$dateFrom, $dateTo])
             ->selectRaw('tanggal, SUM(total_harga) AS total')
@@ -133,9 +152,14 @@ class DashboardController extends Controller
             ->pluck('total_jumlah', 'produk_id');
 
         $stokAkhirs = Produk::query()
-            ->with('pemilik')
+            ->with([
+                'pemilik',
+                'pembelians' => fn ($purchaseQuery) => $purchaseQuery
+                    ->orderBy('tanggal')
+                    ->orderBy('id'),
+            ])
             ->get()
-            ->map(function (Produk $produk) use ($terjualSetelah, $dibeliSetelah): array {
+            ->map(function (Produk $produk) use ($terjualSetelah, $dibeliSetelah, $dateTo): array {
                 // Stok sekarang disesuaikan dengan transaksi setelah tanggal akhir:
                 // penjualan setelah tanggal ditambahkan, pembelian setelah tanggal
                 // dikurangkan, supaya angkanya sesuai posisi stok pada tanggal itu.
@@ -143,6 +167,14 @@ class DashboardController extends Controller
                     + (float) ($terjualSetelah[$produk->id] ?? 0)
                     - (float) ($dibeliSetelah[$produk->id] ?? 0);
                 $hargaBeli = (float) ($produk->harga_beli ?? 0);
+
+                $purchaseAtEndDate = $produk->pembelians
+                    ->filter(fn (Pembelian $item) => $item->tanggal->lte($dateTo))
+                    ->last();
+
+                if ($purchaseAtEndDate) {
+                    $hargaBeli = (float) $purchaseAtEndDate->harga_beli;
+                }
 
                 return [
                     'nama' => trim($produk->nama),
