@@ -420,7 +420,7 @@ class BookkeepingTest extends TestCase
         $this->assertSame('8.000', $pembelian->fresh()->jumlah);
     }
 
-    public function test_editing_purchase_price_does_not_change_existing_sale_cost_and_profit(): void
+    public function test_editing_purchase_price_updates_sales_using_their_transaction_dates(): void
     {
         $pemilik = $this->createPemilik('Ani');
         $this->post(route('pembelian.store'), [
@@ -455,9 +455,9 @@ class BookkeepingTest extends TestCase
         ])->assertRedirect(route('pembelian.create.list'));
 
         $penjualan->refresh();
-        $this->assertSame('100.00', $penjualan->harga_beli_satuan);
-        $this->assertSame('300.00', $penjualan->total_harga_beli);
-        $this->assertSame('150.00', $penjualan->laba);
+        $this->assertSame('120.00', $penjualan->harga_beli_satuan);
+        $this->assertSame('360.00', $penjualan->total_harga_beli);
+        $this->assertSame('90.00', $penjualan->laba);
 
         $this->get(route('laporan.laba-rugi', [
             'tanggal_mulai' => '2026-10-01',
@@ -465,9 +465,58 @@ class BookkeepingTest extends TestCase
             'pemilik' => $pemilik->kode,
         ]))
             ->assertOk()
+            ->assertSee('Rp 120,00')
+            ->assertSee('Rp 360,00')
+            ->assertSee('Rp 90,00');
+    }
+
+    public function test_backdated_sale_uses_purchase_price_from_its_own_date(): void
+    {
+        $pemilik = $this->createPemilik('Ani');
+        $this->post(route('pembelian.store'), [
+            'pemilik_kode' => $pemilik->kode,
+            'nama_barang' => 'Beras',
+            'tanggal' => '2026-10-01',
+            'satuan' => 'kg',
+            'jumlah' => '10',
+            'harga_beli' => '100',
+        ])->assertRedirect(route('pembelian.create.list'));
+
+        $produk = Produk::query()->where('pemilik_id', $pemilik->id)->firstOrFail();
+        $this->post(route('pembelian.store'), [
+            'pemilik_kode' => $pemilik->kode,
+            'nama_barang' => 'Beras',
+            'tanggal' => '2026-10-30',
+            'satuan' => 'kg',
+            'jumlah' => '10',
+            'harga_beli' => '141',
+        ])->assertRedirect(route('pembelian.create.list'));
+
+        $this->post(route('penjualan.store'), [
+            'pemilik_kode' => $pemilik->kode,
+            'produk_id' => $produk->id,
+            'tanggal' => '2026-10-26',
+            'satuan' => 'kg',
+            'jumlah' => '1',
+            'harga_jual' => '130',
+        ])->assertRedirect(route('penjualan.create.list'));
+
+        $penjualan = Penjualan::query()->firstOrFail();
+        $penjualan->update([
+            'harga_beli_satuan' => '141',
+            'total_harga_beli' => '141',
+            'laba' => '-11',
+        ]);
+
+        $this->get(route('laporan.laba-rugi', [
+            'tanggal_mulai' => '2026-10-26',
+            'tanggal_selesai' => '2026-10-26',
+            'pemilik' => $pemilik->kode,
+        ]))
+            ->assertOk()
             ->assertSee('Rp 100,00')
-            ->assertSee('Rp 300,00')
-            ->assertSee('Rp 150,00');
+            ->assertSee('Rp 30,00')
+            ->assertDontSee('Rp -11,00');
     }
 
     public function test_sale_transactions_can_be_edited_and_recalculate_stock_and_profit(): void

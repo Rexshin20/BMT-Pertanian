@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pembelian;
 use App\Models\Pemilik;
+use App\Models\Penjualan;
 use App\Models\Produk;
 use App\Support\FinancialAmount;
 use App\Support\PembelianImport;
@@ -159,6 +160,8 @@ class PembelianController extends Controller
                     ->orderByDesc('id')
                     ->value('harga_beli') ?? '0');
                 $produk->save();
+
+                $this->syncSaleCosts($produk);
             }
         });
 
@@ -193,6 +196,8 @@ class PembelianController extends Controller
                     ->orderByDesc('id')
                     ->value('harga_beli') ?? '0');
                 $produk->save();
+
+                $this->syncSaleCosts($produk);
             }
         });
 
@@ -368,5 +373,50 @@ class PembelianController extends Controller
         $produk->increment('stok', $jumlah);
         $produk->harga_beli = $hargaBeli;
         $produk->save();
+
+        $this->syncSaleCosts($produk);
+    }
+
+    private function syncSaleCosts(Produk $produk): void
+    {
+        $purchases = Pembelian::query()
+            ->where('produk_id', $produk->id)
+            ->orderBy('tanggal')
+            ->orderBy('id')
+            ->get(['id', 'tanggal', 'harga_beli']);
+
+        if ($purchases->isEmpty()) {
+            return;
+        }
+
+        Penjualan::query()
+            ->where('produk_id', $produk->id)
+            ->orderBy('tanggal')
+            ->orderBy('id')
+            ->get()
+            ->each(function (Penjualan $penjualan) use ($purchases): void {
+                $purchase = $purchases
+                    ->filter(fn (Pembelian $item) => $item->tanggal->lte($penjualan->tanggal))
+                    ->last();
+
+                if (! $purchase) {
+                    return;
+                }
+
+                $hargaBeli = (string) $purchase->harga_beli;
+
+                if ((string) $penjualan->harga_beli_satuan === $hargaBeli) {
+                    return;
+                }
+
+                $penjualan->harga_beli_satuan = $hargaBeli;
+                $penjualan->total_harga_beli = FinancialAmount::multiply((string) $penjualan->jumlah, $hargaBeli);
+                $penjualan->laba = FinancialAmount::profit(
+                    (string) $penjualan->jumlah,
+                    (string) $penjualan->harga_jual,
+                    $hargaBeli
+                );
+                $penjualan->save();
+            });
     }
 }
