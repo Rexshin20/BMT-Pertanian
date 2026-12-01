@@ -420,7 +420,7 @@ class BookkeepingTest extends TestCase
         $this->assertSame('8.000', $pembelian->fresh()->jumlah);
     }
 
-    public function test_editing_purchase_price_updates_existing_sale_cost_and_profit(): void
+    public function test_editing_purchase_price_does_not_change_existing_sale_cost_and_profit(): void
     {
         $pemilik = $this->createPemilik('Ani');
         $this->post(route('pembelian.store'), [
@@ -455,9 +455,9 @@ class BookkeepingTest extends TestCase
         ])->assertRedirect(route('pembelian.create.list'));
 
         $penjualan->refresh();
-        $this->assertSame('120.00', $penjualan->harga_beli_satuan);
-        $this->assertSame('360.00', $penjualan->total_harga_beli);
-        $this->assertSame('90.00', $penjualan->laba);
+        $this->assertSame('100.00', $penjualan->harga_beli_satuan);
+        $this->assertSame('300.00', $penjualan->total_harga_beli);
+        $this->assertSame('150.00', $penjualan->laba);
 
         $this->get(route('laporan.laba-rugi', [
             'tanggal_mulai' => '2026-10-01',
@@ -465,9 +465,9 @@ class BookkeepingTest extends TestCase
             'pemilik' => $pemilik->kode,
         ]))
             ->assertOk()
-            ->assertSee('Rp 120,00')
-            ->assertSee('Rp 360,00')
-            ->assertSee('Rp 90,00');
+            ->assertSee('Rp 100,00')
+            ->assertSee('Rp 300,00')
+            ->assertSee('Rp 150,00');
     }
 
     public function test_sale_transactions_can_be_edited_and_recalculate_stock_and_profit(): void
