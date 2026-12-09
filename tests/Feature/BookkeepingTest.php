@@ -1492,6 +1492,11 @@ class BookkeepingTest extends TestCase
 
         $this->get(route('pembelian.history'))->assertDontSee('Barang hapus pembelian');
         $this->get(route('penjualan.history'))->assertDontSee('Barang hapus pembelian');
+        $this->get(route('laporan.laba-rugi', [
+            'tanggal_mulai' => '2026-10-01',
+            'tanggal_selesai' => '2026-10-31',
+            'pemilik' => $owner->kode,
+        ]))->assertOk()->assertDontSee('Barang hapus pembelian');
     }
 
     public function test_deleting_sale_history_removes_product_and_all_related_transactions(): void
@@ -1539,6 +1544,11 @@ class BookkeepingTest extends TestCase
 
         $this->get(route('pembelian.history'))->assertDontSee('Barang hapus penjualan');
         $this->get(route('penjualan.history'))->assertDontSee('Barang hapus penjualan');
+        $this->get(route('laporan.laba-rugi', [
+            'tanggal_mulai' => '2026-10-01',
+            'tanggal_selesai' => '2026-10-31',
+            'pemilik' => $owner->kode,
+        ]))->assertOk()->assertDontSee('Barang hapus penjualan');
     }
 
     public function test_owner_master_supports_editing_and_deleting_linked_records(): void
