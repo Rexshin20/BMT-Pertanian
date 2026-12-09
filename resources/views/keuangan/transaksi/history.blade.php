@@ -13,7 +13,7 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
       <div>
         <h5 class="card-title fw-semibold mb-1">Riwayat {{ $jenisTransaksi }}</h5>
-        <span class="text-muted fs-3">Gunakan ikon pensil untuk mengubah dan ikon sampah untuk menghapus transaksi; stok otomatis disesuaikan.</span>
+        <span class="text-muted fs-3">Gunakan ikon pensil untuk mengubah. Ikon sampah akan menghapus barang beserta seluruh transaksi pembelian dan penjualannya.</span>
       </div>
       <a class="btn btn-primary btn-sm" href="{{ route($createRoute) }}">Kembali ke Create {{ $jenisTransaksi }}</a>
     </div>
@@ -49,10 +49,10 @@
                   <a class="btn btn-sm btn-primary" href="{{ route($editRoute, $transaksi->id) }}" aria-label="Edit transaksi {{ $transaksi->nama_barang }}" title="Edit transaksi">
                     <i class="ti ti-edit" aria-hidden="true"></i>
                   </a>
-                  <form method="POST" action="{{ route($deleteRoute, $transaksi->id) }}" onsubmit="return confirm('Hapus transaksi {{ $transaksi->nama_barang }} tanggal {{ $transaksi->tanggal->format('d/m/Y') }}? Stok akan disesuaikan.')">
+                  <form method="POST" action="{{ route($deleteRoute, $transaksi->id) }}" onsubmit="return confirm('Hapus barang {{ $transaksi->nama_barang }}? Seluruh transaksi pembelian dan penjualan barang ini akan dihapus permanen.')">
                     @csrf
                     @method('DELETE')
-                    <button class="btn btn-sm btn-danger" type="submit" aria-label="Hapus transaksi {{ $transaksi->nama_barang }}" title="Hapus transaksi">
+                    <button class="btn btn-sm btn-danger" type="submit" aria-label="Hapus barang {{ $transaksi->nama_barang }}" title="Hapus barang">
                       <i class="ti ti-trash" aria-hidden="true"></i>
                     </button>
                   </form>

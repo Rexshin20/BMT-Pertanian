@@ -99,7 +99,7 @@
                         data-nama="{{ $laporan->nama_barang }}{{ $laporan->berat_bersih ? ' '.$laporan->berat_bersih : '' }}"
                         data-stok="{{ (float) $laporan->produk->stok }}">Koreksi</button>
                       <form method="POST" action="{{ route('laporan.stok-akhir.destroy', $laporan->produk->id) }}"
-                        onsubmit="return confirm('Hapus barang ini? Seluruh transaksi terkait juga akan dihapus permanen.')">
+                        onsubmit="return confirm('Hapus barang {{ $laporan->nama_barang }}{{ $laporan->berat_bersih ? ' '.$laporan->berat_bersih : '' }}? Seluruh transaksi pembelian dan penjualannya juga akan dihapus permanen.')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-sm btn-danger">Hapus</button>

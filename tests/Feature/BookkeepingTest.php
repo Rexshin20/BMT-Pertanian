@@ -1446,18 +1446,18 @@ class BookkeepingTest extends TestCase
             ->assertSee('ti ti-trash', false);
     }
 
-    public function test_deleting_transactions_removes_the_row_and_adjusts_stock(): void
+    public function test_deleting_purchase_history_removes_product_and_all_related_transactions(): void
     {
-        $owner = $this->createPemilik('Pemilik hapus');
+        $owner = $this->createPemilik('Pemilik hapus pembelian');
         $product = Produk::query()->create([
             'pemilik_id' => $owner->id,
-            'nama' => 'Barang hapus',
+            'nama' => 'Barang hapus pembelian',
             'satuan' => 'pcs',
         ]);
 
         $this->post(route('pembelian.store'), [
             'pemilik_kode' => $owner->kode,
-            'nama_barang' => 'Barang hapus',
+            'nama_barang' => 'Barang hapus pembelian',
             'tanggal' => '2026-10-02',
             'satuan' => 'pcs',
             'jumlah' => '5',
@@ -1478,29 +1478,34 @@ class BookkeepingTest extends TestCase
         $penjualan = Penjualan::query()->firstOrFail();
         $this->assertSame('3.000', $product->fresh()->stok);
 
-        $this->delete(route('penjualan.destroy', $penjualan))
-            ->assertRedirect(route('penjualan.history'));
-        $this->assertSame('5.000', $product->fresh()->stok);
-        $this->assertDatabaseMissing('penjuwalans', ['id' => $penjualan->id]);
+        $this->get(route('pembelian.history'))
+            ->assertOk()
+            ->assertSee('Seluruh transaksi pembelian dan penjualan barang ini akan dihapus permanen.');
 
         $this->delete(route('pembelian.destroy', $pembelian))
-            ->assertRedirect(route('pembelian.history'));
-        $this->assertSame('0.000', $product->fresh()->stok);
+            ->assertRedirect(route('pembelian.history'))
+            ->assertSessionHas('success', 'Barang dan seluruh transaksi terkait berhasil dihapus.');
+
+        $this->assertDatabaseMissing('produks', ['id' => $product->id]);
         $this->assertDatabaseMissing('pembelians', ['id' => $pembelian->id]);
+        $this->assertDatabaseMissing('penjuwalans', ['id' => $penjualan->id]);
+
+        $this->get(route('pembelian.history'))->assertDontSee('Barang hapus pembelian');
+        $this->get(route('penjualan.history'))->assertDontSee('Barang hapus pembelian');
     }
 
-    public function test_purchase_cannot_be_deleted_when_its_stock_was_already_sold(): void
+    public function test_deleting_sale_history_removes_product_and_all_related_transactions(): void
     {
-        $owner = $this->createPemilik('Pemilik stok terpakai');
+        $owner = $this->createPemilik('Pemilik hapus penjualan');
         $product = Produk::query()->create([
             'pemilik_id' => $owner->id,
-            'nama' => 'Barang terpakai',
+            'nama' => 'Barang hapus penjualan',
             'satuan' => 'pcs',
         ]);
 
         $this->post(route('pembelian.store'), [
             'pemilik_kode' => $owner->kode,
-            'nama_barang' => 'Barang terpakai',
+            'nama_barang' => 'Barang hapus penjualan',
             'tanggal' => '2026-10-02',
             'satuan' => 'pcs',
             'jumlah' => '5',
@@ -1518,11 +1523,22 @@ class BookkeepingTest extends TestCase
             'harga_jual' => '1500',
         ]);
 
-        $this->delete(route('pembelian.destroy', $pembelian))
-            ->assertSessionHasErrors('pembelian');
+        $penjualan = Penjualan::query()->firstOrFail();
 
-        $this->assertSame('3.000', $product->fresh()->stok);
-        $this->assertDatabaseHas('pembelians', ['id' => $pembelian->id]);
+        $this->get(route('penjualan.history'))
+            ->assertOk()
+            ->assertSee('Seluruh transaksi pembelian dan penjualan barang ini akan dihapus permanen.');
+
+        $this->delete(route('penjualan.destroy', $penjualan))
+            ->assertRedirect(route('penjualan.history'))
+            ->assertSessionHas('success', 'Barang dan seluruh transaksi terkait berhasil dihapus.');
+
+        $this->assertDatabaseMissing('produks', ['id' => $product->id]);
+        $this->assertDatabaseMissing('pembelians', ['id' => $pembelian->id]);
+        $this->assertDatabaseMissing('penjuwalans', ['id' => $penjualan->id]);
+
+        $this->get(route('pembelian.history'))->assertDontSee('Barang hapus penjualan');
+        $this->get(route('penjualan.history'))->assertDontSee('Barang hapus penjualan');
     }
 
     public function test_owner_master_supports_editing_and_deleting_linked_records(): void

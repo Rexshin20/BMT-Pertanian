@@ -6,11 +6,11 @@ use App\Models\Pembelian;
 use App\Models\Pemilik;
 use App\Models\Penjualan;
 use App\Models\Produk;
+use App\Support\ProdukDeletion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class LaporanStokAkhirController extends Controller
@@ -130,13 +130,9 @@ class LaporanStokAkhirController extends Controller
         return back()->with('success', 'Stok '.$produk->nama.' dikoreksi menjadi '.$stokTampil.'.');
     }
 
-    public function destroy(Produk $produk): RedirectResponse
+    public function destroy(Produk $produk, ProdukDeletion $produkDeletion): RedirectResponse
     {
-        DB::transaction(function () use ($produk): void {
-            Penjualan::query()->where('produk_id', $produk->id)->delete();
-            Pembelian::query()->where('produk_id', $produk->id)->delete();
-            $produk->delete();
-        });
+        $produkDeletion->delete($produk);
 
         return back()->with('success', 'Barang dan seluruh transaksi terkait berhasil dihapus.');
     }

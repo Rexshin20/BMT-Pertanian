@@ -8,6 +8,7 @@ use App\Models\Penjualan;
 use App\Models\Produk;
 use App\Support\FinancialAmount;
 use App\Support\PembelianImport;
+use App\Support\ProdukDeletion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -168,40 +169,17 @@ class PembelianController extends Controller
         return redirect()->route('pembelian.create.list')->with('success', 'Transaksi pembelian berhasil diperbarui dan stok disesuaikan.');
     }
 
-    public function destroy(Pembelian $pembelian): RedirectResponse
+    public function destroy(Pembelian $pembelian, ProdukDeletion $produkDeletion): RedirectResponse
     {
-        DB::transaction(function () use ($pembelian): void {
-            $lockedPembelian = Pembelian::query()->whereKey($pembelian->id)->lockForUpdate()->firstOrFail();
-            $produk = Produk::query()->whereKey($lockedPembelian->produk_id)->lockForUpdate()->first();
+        $produk = Produk::query()->find($pembelian->produk_id);
 
-            if ($produk) {
-                $stokBaru = FinancialAmount::quantityInThousandths((string) $produk->stok)
-                    - FinancialAmount::quantityInThousandths((string) $lockedPembelian->jumlah);
+        if ($produk) {
+            $produkDeletion->delete($produk);
+        } else {
+            $pembelian->delete();
+        }
 
-                if ($stokBaru < 0) {
-                    throw ValidationException::withMessages([
-                        'pembelian' => 'Transaksi tidak bisa dihapus karena stok barang sudah terpakai.',
-                    ]);
-                }
-
-                $produk->stok = FinancialAmount::quantityFromThousandths($stokBaru);
-            }
-
-            $lockedPembelian->delete();
-
-            if ($produk) {
-                $produk->harga_beli = (string) (Pembelian::query()
-                    ->where('produk_id', $produk->id)
-                    ->orderByDesc('tanggal')
-                    ->orderByDesc('id')
-                    ->value('harga_beli') ?? '0');
-                $produk->save();
-
-                $this->syncSaleCosts($produk);
-            }
-        });
-
-        return redirect()->route('pembelian.history')->with('success', 'Transaksi pembelian berhasil dihapus dan stok disesuaikan.');
+        return redirect()->route('pembelian.history')->with('success', 'Barang dan seluruh transaksi terkait berhasil dihapus.');
     }
 
     public function create(): View

@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Pembelian;
 use App\Models\Pemilik;
-use App\Models\Penjualan;
 use App\Models\Produk;
+use App\Support\ProdukDeletion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -88,13 +86,9 @@ class ProdukController extends Controller
         return redirect()->route('penjualan.create.list')->with('success', 'Data barang berhasil diperbarui.');
     }
 
-    public function destroy(Produk $produk): RedirectResponse
+    public function destroy(Produk $produk, ProdukDeletion $produkDeletion): RedirectResponse
     {
-        DB::transaction(function () use ($produk): void {
-            Penjualan::query()->where('produk_id', $produk->id)->delete();
-            Pembelian::query()->where('produk_id', $produk->id)->delete();
-            $produk->delete();
-        });
+        $produkDeletion->delete($produk);
 
         return redirect()->route('penjualan.create.list')
             ->with('success', 'Barang dan seluruh transaksi terkait berhasil dihapus.');

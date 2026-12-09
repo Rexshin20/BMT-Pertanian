@@ -7,6 +7,7 @@ use App\Models\Pembelian;
 use App\Models\Penjualan;
 use App\Models\Produk;
 use App\Support\FinancialAmount;
+use App\Support\ProdukDeletion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -171,31 +172,17 @@ class PenjualanController extends Controller
         return redirect()->route('penjualan.create.list')->with('success', 'Transaksi penjualan berhasil diperbarui dan stok disesuaikan.');
     }
 
-    public function destroy(Penjualan $penjualan): RedirectResponse
+    public function destroy(Penjualan $penjualan, ProdukDeletion $produkDeletion): RedirectResponse
     {
-        DB::transaction(function () use ($penjualan): void {
-            $lockedPenjualan = Penjualan::query()->whereKey($penjualan->id)->lockForUpdate()->firstOrFail();
-            $produk = Produk::query()->whereKey($lockedPenjualan->produk_id)->lockForUpdate()->first();
+        $produk = Produk::query()->find($penjualan->produk_id);
 
-            if ($produk) {
-                $produk->stok = FinancialAmount::quantityFromThousandths(
-                    FinancialAmount::quantityInThousandths((string) $produk->stok)
-                    + FinancialAmount::quantityInThousandths((string) $lockedPenjualan->jumlah)
-                );
-            }
+        if ($produk) {
+            $produkDeletion->delete($produk);
+        } else {
+            $penjualan->delete();
+        }
 
-            $lockedPenjualan->delete();
-
-            if ($produk) {
-                $produk->harga_jual = (string) (Penjualan::query()
-                    ->where('produk_id', $produk->id)
-                    ->orderByDesc('id')
-                    ->value('harga_jual') ?? '0');
-                $produk->save();
-            }
-        });
-
-        return redirect()->route('penjualan.history')->with('success', 'Transaksi penjualan berhasil dihapus dan stok disesuaikan.');
+        return redirect()->route('penjualan.history')->with('success', 'Barang dan seluruh transaksi terkait berhasil dihapus.');
     }
 
     public function create(): View
