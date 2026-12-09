@@ -182,7 +182,7 @@ class PenjualanController extends Controller
             $penjualan->delete();
         }
 
-        return redirect()->route('penjualan.history')->with('success', 'Barang dan seluruh transaksi terkait berhasil dihapus.');
+        return redirect()->route('penjualan.history')->with('success', 'Barang berhasil dihapus.');
     }
 
     public function create(): View

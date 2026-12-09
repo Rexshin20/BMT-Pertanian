@@ -134,7 +134,7 @@ class LaporanStokAkhirController extends Controller
     {
         $produkDeletion->delete($produk);
 
-        return back()->with('success', 'Barang dan seluruh transaksi terkait berhasil dihapus.');
+        return back()->with('success', 'Barang berhasil dihapus.');
     }
 
     /**

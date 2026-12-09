@@ -179,7 +179,7 @@ class PembelianController extends Controller
             $pembelian->delete();
         }
 
-        return redirect()->route('pembelian.history')->with('success', 'Barang dan seluruh transaksi terkait berhasil dihapus.');
+        return redirect()->route('pembelian.history')->with('success', 'Barang berhasil dihapus.');
     }
 
     public function create(): View

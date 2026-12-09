@@ -1364,7 +1364,7 @@ class BookkeepingTest extends TestCase
 
         $this->delete(route('produk.destroy', $product))
             ->assertRedirect(route('penjualan.create.list'))
-            ->assertSessionHas('success', 'Barang dan seluruh transaksi terkait berhasil dihapus.');
+            ->assertSessionHas('success', 'Barang berhasil dihapus.');
 
         $this->assertDatabaseMissing('produks', ['id' => $product->id]);
         $this->assertDatabaseMissing('pembelians', ['produk_id' => $product->id]);
@@ -1482,11 +1482,11 @@ class BookkeepingTest extends TestCase
 
         $this->get(route('pembelian.history'))
             ->assertOk()
-            ->assertSee('Seluruh transaksi pembelian dan penjualan barang ini akan dihapus permanen.');
+            ->assertSee('Seluruh riwayat pembelian dan penjualannya ikut terhapus.');
 
         $this->delete(route('pembelian.destroy', $pembelian))
             ->assertRedirect(route('pembelian.history'))
-            ->assertSessionHas('success', 'Barang dan seluruh transaksi terkait berhasil dihapus.');
+            ->assertSessionHas('success', 'Barang berhasil dihapus.');
 
         $this->assertDatabaseMissing('produks', ['id' => $product->id]);
         $this->assertDatabaseMissing('pembelians', ['id' => $pembelian->id]);
@@ -1494,7 +1494,7 @@ class BookkeepingTest extends TestCase
 
         $this->get(route('pembelian.history'))
             ->assertSee('id="app-success-toast"', false)
-            ->assertSee('Barang dan seluruh transaksi terkait berhasil dihapus.')
+            ->assertSee('Barang berhasil dihapus.')
             ->assertDontSee('Barang hapus pembelian');
         $this->get(route('penjualan.history'))->assertDontSee('Barang hapus pembelian');
         $this->get(route('laporan.laba-rugi', [
@@ -1537,11 +1537,11 @@ class BookkeepingTest extends TestCase
 
         $this->get(route('penjualan.history'))
             ->assertOk()
-            ->assertSee('Seluruh transaksi pembelian dan penjualan barang ini akan dihapus permanen.');
+            ->assertSee('Seluruh riwayat pembelian dan penjualannya ikut terhapus.');
 
         $this->delete(route('penjualan.destroy', $penjualan))
             ->assertRedirect(route('penjualan.history'))
-            ->assertSessionHas('success', 'Barang dan seluruh transaksi terkait berhasil dihapus.');
+            ->assertSessionHas('success', 'Barang berhasil dihapus.');
 
         $this->assertDatabaseMissing('produks', ['id' => $product->id]);
         $this->assertDatabaseMissing('pembelians', ['id' => $pembelian->id]);
@@ -1549,7 +1549,7 @@ class BookkeepingTest extends TestCase
 
         $this->get(route('pembelian.history'))
             ->assertSee('id="app-success-toast"', false)
-            ->assertSee('Barang dan seluruh transaksi terkait berhasil dihapus.')
+            ->assertSee('Barang berhasil dihapus.')
             ->assertDontSee('Barang hapus penjualan');
         $this->get(route('penjualan.history'))->assertDontSee('Barang hapus penjualan');
         $this->get(route('laporan.laba-rugi', [
@@ -1602,13 +1602,13 @@ class BookkeepingTest extends TestCase
             ->assertSee('ti-edit', false)
             ->assertSee('ti-trash', false)
             ->assertSee(route('pemilik.destroy', $owner))
-            ->assertSee('seluruh transaksi terkait akan dihapus permanen.');
+            ->assertSee('Semua barang dan riwayat transaksinya ikut terhapus.');
 
         $this->assertDatabaseHas('pemiliks', ['id' => $owner->id, 'nama' => 'Bambang Baru']);
 
         $this->delete(route('pemilik.destroy', $owner))
             ->assertRedirect(route('pemilik.index'))
-            ->assertSessionHas('success', 'Pemilik, barang, dan seluruh transaksi terkait berhasil dihapus.');
+            ->assertSessionHas('success', 'Pemilik berhasil dihapus.');
 
         $this->assertDatabaseMissing('pemiliks', ['id' => $owner->id]);
         $this->assertDatabaseMissing('produks', ['id' => $product->id]);

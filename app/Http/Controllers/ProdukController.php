@@ -91,7 +91,7 @@ class ProdukController extends Controller
         $produkDeletion->delete($produk);
 
         return redirect()->route('penjualan.create.list')
-            ->with('success', 'Barang dan seluruh transaksi terkait berhasil dihapus.');
+            ->with('success', 'Barang berhasil dihapus.');
     }
 
     private function ensureUniqueVariant(int $pemilikId, string $nama, string $satuan, ?int $ignoreId = null): void

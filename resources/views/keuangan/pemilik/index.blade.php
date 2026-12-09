@@ -57,8 +57,7 @@
                       <form method="POST" action="{{ route('pemilik.destroy', $pemilik) }}"
                         data-confirm-delete
                         data-confirm-title="Hapus Pemilik?"
-                        data-confirm-message="Pemilik {{ $pemilik->nama }} akan dihapus. Semua barang dan seluruh transaksi terkait akan dihapus permanen."
-                        data-confirm-button="Ya, Hapus Pemilik">
+                        data-confirm-message="Hapus pemilik {{ $pemilik->nama }}? Semua barang dan riwayat transaksinya ikut terhapus.">
                         @csrf
                         @method('DELETE')
                         <button class="btn btn-sm btn-danger" type="submit" aria-label="Hapus {{ $pemilik->nama }}" title="Hapus {{ $pemilik->nama }}">

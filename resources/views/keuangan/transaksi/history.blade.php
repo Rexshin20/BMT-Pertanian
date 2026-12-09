@@ -13,7 +13,7 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
       <div>
         <h5 class="card-title fw-semibold mb-1">Riwayat {{ $jenisTransaksi }}</h5>
-        <span class="text-muted fs-3">Gunakan ikon pensil untuk mengubah. Ikon sampah akan menghapus barang beserta seluruh transaksi pembelian dan penjualannya.</span>
+        <span class="text-muted fs-3">Gunakan ikon pensil untuk mengubah dan ikon sampah untuk menghapus barang beserta riwayatnya.</span>
       </div>
       <a class="btn btn-primary btn-sm" href="{{ route($createRoute) }}">Kembali ke Create {{ $jenisTransaksi }}</a>
     </div>
@@ -52,8 +52,7 @@
                   <form method="POST" action="{{ route($deleteRoute, $transaksi->id) }}"
                     data-confirm-delete
                     data-confirm-title="Hapus Barang?"
-                    data-confirm-message="Barang {{ $transaksi->nama_barang }} akan dihapus dari Pembelian, Penjualan, Laba Rugi, dan Stok Akhir. Seluruh transaksi pembelian dan penjualan barang ini akan dihapus permanen."
-                    data-confirm-button="Ya, Hapus Barang">
+                    data-confirm-message="Hapus barang {{ $transaksi->nama_barang }}? Seluruh riwayat pembelian dan penjualannya ikut terhapus.">
                     @csrf
                     @method('DELETE')
                     <button class="btn btn-sm btn-danger" type="submit" aria-label="Hapus barang {{ $transaksi->nama_barang }}" title="Hapus barang">

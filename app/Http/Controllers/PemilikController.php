@@ -83,6 +83,6 @@ class PemilikController extends Controller
         });
 
         return redirect()->route('pemilik.index')
-            ->with('success', 'Pemilik, barang, dan seluruh transaksi terkait berhasil dihapus.');
+            ->with('success', 'Pemilik berhasil dihapus.');
     }
 }

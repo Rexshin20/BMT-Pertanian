@@ -136,7 +136,7 @@ class LaporanStokAkhirTest extends TestCase
         $this->from($url)
             ->delete(route('laporan.stok-akhir.destroy', $produk))
             ->assertRedirect($url)
-            ->assertSessionHas('success', 'Barang dan seluruh transaksi terkait berhasil dihapus.');
+            ->assertSessionHas('success', 'Barang berhasil dihapus.');
 
         $this->assertDatabaseMissing('produks', ['id' => $produk->id]);
         $this->assertDatabaseMissing('pembelians', ['produk_id' => $produk->id]);
