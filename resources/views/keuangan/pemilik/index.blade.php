@@ -54,7 +54,11 @@
                       <a class="btn btn-sm btn-primary" href="{{ route('pemilik.edit', $pemilik) }}" aria-label="Edit {{ $pemilik->nama }}" title="Edit {{ $pemilik->nama }}">
                         <i class="ti ti-edit" aria-hidden="true"></i>
                       </a>
-                      <form method="POST" action="{{ route('pemilik.destroy', $pemilik) }}" onsubmit="return confirm('Hapus pemilik {{ $pemilik->nama }}? Semua barang dan seluruh transaksi terkait akan dihapus permanen.')">
+                      <form method="POST" action="{{ route('pemilik.destroy', $pemilik) }}"
+                        data-confirm-delete
+                        data-confirm-title="Hapus Pemilik?"
+                        data-confirm-message="Pemilik {{ $pemilik->nama }} akan dihapus. Semua barang dan seluruh transaksi terkait akan dihapus permanen."
+                        data-confirm-button="Ya, Hapus Pemilik">
                         @csrf
                         @method('DELETE')
                         <button class="btn btn-sm btn-danger" type="submit" aria-label="Hapus {{ $pemilik->nama }}" title="Hapus {{ $pemilik->nama }}">

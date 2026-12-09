@@ -130,7 +130,8 @@ class LaporanStokAkhirTest extends TestCase
         $this->get($url)
             ->assertOk()
             ->assertSee('Hapus')
-            ->assertSee(route('laporan.stok-akhir.destroy', $produk));
+            ->assertSee(route('laporan.stok-akhir.destroy', $produk))
+            ->assertSee('data-confirm-delete', false);
 
         $this->from($url)
             ->delete(route('laporan.stok-akhir.destroy', $produk))

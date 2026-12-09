@@ -1443,7 +1443,9 @@ class BookkeepingTest extends TestCase
             ->assertSee('action="'.route('pembelian.destroy', $pembelian).'"', false)
             ->assertSee('href="'.route('pembelian.edit', $pembelian).'"', false)
             ->assertSee('ti ti-edit', false)
-            ->assertSee('ti ti-trash', false);
+            ->assertSee('ti ti-trash', false)
+            ->assertSee('data-confirm-delete', false)
+            ->assertSee('id="confirm-delete-modal"', false);
     }
 
     public function test_deleting_purchase_history_removes_product_and_all_related_transactions(): void
@@ -1490,7 +1492,10 @@ class BookkeepingTest extends TestCase
         $this->assertDatabaseMissing('pembelians', ['id' => $pembelian->id]);
         $this->assertDatabaseMissing('penjuwalans', ['id' => $penjualan->id]);
 
-        $this->get(route('pembelian.history'))->assertDontSee('Barang hapus pembelian');
+        $this->get(route('pembelian.history'))
+            ->assertSee('id="app-success-toast"', false)
+            ->assertSee('Barang dan seluruh transaksi terkait berhasil dihapus.')
+            ->assertDontSee('Barang hapus pembelian');
         $this->get(route('penjualan.history'))->assertDontSee('Barang hapus pembelian');
         $this->get(route('laporan.laba-rugi', [
             'tanggal_mulai' => '2026-10-01',
@@ -1542,7 +1547,10 @@ class BookkeepingTest extends TestCase
         $this->assertDatabaseMissing('pembelians', ['id' => $pembelian->id]);
         $this->assertDatabaseMissing('penjuwalans', ['id' => $penjualan->id]);
 
-        $this->get(route('pembelian.history'))->assertDontSee('Barang hapus penjualan');
+        $this->get(route('pembelian.history'))
+            ->assertSee('id="app-success-toast"', false)
+            ->assertSee('Barang dan seluruh transaksi terkait berhasil dihapus.')
+            ->assertDontSee('Barang hapus penjualan');
         $this->get(route('penjualan.history'))->assertDontSee('Barang hapus penjualan');
         $this->get(route('laporan.laba-rugi', [
             'tanggal_mulai' => '2026-10-01',

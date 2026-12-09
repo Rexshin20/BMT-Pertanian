@@ -49,7 +49,11 @@
                   <a class="btn btn-sm btn-primary" href="{{ route($editRoute, $transaksi->id) }}" aria-label="Edit transaksi {{ $transaksi->nama_barang }}" title="Edit transaksi">
                     <i class="ti ti-edit" aria-hidden="true"></i>
                   </a>
-                  <form method="POST" action="{{ route($deleteRoute, $transaksi->id) }}" onsubmit="return confirm('Hapus barang {{ $transaksi->nama_barang }}? Seluruh transaksi pembelian dan penjualan barang ini akan dihapus permanen.')">
+                  <form method="POST" action="{{ route($deleteRoute, $transaksi->id) }}"
+                    data-confirm-delete
+                    data-confirm-title="Hapus Barang?"
+                    data-confirm-message="Barang {{ $transaksi->nama_barang }} akan dihapus dari Pembelian, Penjualan, Laba Rugi, dan Stok Akhir. Seluruh transaksi pembelian dan penjualan barang ini akan dihapus permanen."
+                    data-confirm-button="Ya, Hapus Barang">
                     @csrf
                     @method('DELETE')
                     <button class="btn btn-sm btn-danger" type="submit" aria-label="Hapus barang {{ $transaksi->nama_barang }}" title="Hapus barang">
